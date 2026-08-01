@@ -9,6 +9,55 @@ Capture issues immediately. Future you will be grateful.
 - First launch can be slow because shader caches warm up.
 - Keep repo files outside disposable containers.
 
+## NVIDIA Container Runtime
+
+Symptom:
+
+```text
+docker: Error response from daemon: could not select device driver "" with capabilities: [[gpu]]
+```
+
+or:
+
+```text
+exec: "nvidia-container-runtime": executable file not found in $PATH
+```
+
+Meaning:
+
+- `nvidia-smi` can work on the host while Docker still cannot access the GPU.
+- `docker info` may list the `nvidia` runtime even when the actual `nvidia-container-runtime` binary is missing.
+- The fix is to install NVIDIA Container Toolkit and reconfigure Docker.
+
+Fix as root on Ubuntu:
+
+```bash
+apt-get update
+apt-get install -y curl gnupg2
+
+curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey \
+  | gpg --dearmor -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg
+
+curl -s -L https://nvidia.github.io/libnvidia-container/stable/deb/nvidia-container-toolkit.list \
+  | sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#g' \
+  | tee /etc/apt/sources.list.d/nvidia-container-toolkit.list
+
+apt-get update
+apt-get install -y nvidia-container-toolkit
+nvidia-ctk runtime configure --runtime=docker
+systemctl restart docker || service docker restart
+```
+
+Verify:
+
+```bash
+which nvidia-container-runtime
+which nvidia-ctk
+docker run --rm --gpus all nvidia/cuda:12.4.1-base-ubuntu22.04 nvidia-smi
+```
+
+Source: NVIDIA Container Toolkit install guide, https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html
+
 ## ROS 2 Bridge
 
 - ROS 2 publishers and subscribers may only become active while simulation is playing.
@@ -32,4 +81,3 @@ When something breaks, add:
 - actual result
 - fix or workaround
 - link to source if applicable
-

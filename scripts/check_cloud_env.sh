@@ -25,7 +25,13 @@ fi
 echo
 echo "== NVIDIA Container Runtime Smoke Test =="
 if command -v docker >/dev/null 2>&1; then
-  docker run --rm --gpus all nvidia/cuda:12.4.1-base-ubuntu22.04 nvidia-smi || true
+  if docker run --rm --gpus all nvidia/cuda:12.4.1-base-ubuntu22.04 nvidia-smi; then
+    echo "GPU container mode: --gpus all"
+  else
+    echo
+    echo "--gpus all failed; trying legacy runtime mode"
+    docker run --rm --runtime=nvidia -e NVIDIA_VISIBLE_DEVICES=all nvidia/cuda:12.4.1-base-ubuntu22.04 nvidia-smi || true
+  fi
 else
   echo "skipped: docker not found"
 fi
@@ -54,4 +60,3 @@ if command -v curl >/dev/null 2>&1; then
 else
   echo "curl not found"
 fi
-

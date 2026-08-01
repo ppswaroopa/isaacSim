@@ -7,6 +7,7 @@ SIGNAL_PORT="${SIGNAL_PORT:-49100}"
 STREAM_PORT="${STREAM_PORT:-47998}"
 WORKSPACE_DIR="${WORKSPACE_DIR:-$PWD}"
 ISAAC_EXTRA_ARGS="${ISAAC_EXTRA_ARGS:-}"
+ISAAC_GPU_MODE="${ISAAC_GPU_MODE:-gpus}"
 
 if [[ "${ACCEPT_EULA:-}" != "Y" ]]; then
   echo "Set ACCEPT_EULA=Y after reviewing NVIDIA Isaac Sim container terms."
@@ -35,10 +36,16 @@ echo "  public ip:   $PUBLIC_IP"
 echo "  signal port: $SIGNAL_PORT/tcp"
 echo "  stream port: $STREAM_PORT/udp"
 echo "  workspace:   $WORKSPACE_DIR"
+echo "  gpu mode:    $ISAAC_GPU_MODE"
+
+GPU_ARGS=(--gpus all)
+if [[ "$ISAAC_GPU_MODE" == "runtime" ]]; then
+  GPU_ARGS=(--runtime=nvidia -e NVIDIA_VISIBLE_DEVICES=all)
+fi
 
 docker run \
   --name "$NAME" \
-  --gpus all \
+  "${GPU_ARGS[@]}" \
   --network host \
   --entrypoint bash \
   -e ACCEPT_EULA=Y \
@@ -46,4 +53,3 @@ docker run \
   -v "$WORKSPACE_DIR:/workspace" \
   "$IMAGE" \
   -lc "./runheadless.sh --/exts/omni.kit.livestream.app/primaryStream/publicIp=$PUBLIC_IP --/exts/omni.kit.livestream.app/primaryStream/signalPort=$SIGNAL_PORT --/exts/omni.kit.livestream.app/primaryStream/streamPort=$STREAM_PORT $ISAAC_EXTRA_ARGS"
-
