@@ -20,6 +20,8 @@ ACCEPT_EULA=Y ./scripts/run_isaac_webrtc_container.sh
 PUBLIC_IP=<vast_public_ip> ACCEPT_EULA=Y ./scripts/run_isaac_webrtc_container.sh
 ```
 
+When using vast.ai, check the instance page for external port mappings. The WebRTC client should connect to the public/external signaling port, which may not be `49100` even though Isaac Sim uses `49100` internally.
+
 ## Docker
 
 ```bash

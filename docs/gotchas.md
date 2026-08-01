@@ -5,6 +5,7 @@ Capture issues immediately. Future you will be grateful.
 ## Cloud and Streaming
 
 - WebRTC needs `49100/TCP` and `47998/UDP`. A TCP-only firewall setup can connect partially and still show a black screen.
+- On vast.ai, internal ports can be exposed as different public external ports. Use the external port numbers from the vast.ai instance page when connecting from the WebRTC client.
 - The public IP passed to Isaac Sim must match the IP used by the WebRTC client.
 - First launch can be slow because shader caches warm up.
 - Keep repo files outside disposable containers.

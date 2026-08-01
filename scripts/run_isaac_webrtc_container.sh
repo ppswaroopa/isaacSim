@@ -50,6 +50,9 @@ docker run \
   --entrypoint bash \
   -e ACCEPT_EULA=Y \
   -e PRIVACY_CONSENT=Y \
+  -e ISAACSIM_HOST="$PUBLIC_IP" \
+  -e ISAACSIM_SIGNAL_PORT="$SIGNAL_PORT" \
+  -e ISAACSIM_STREAM_PORT="$STREAM_PORT" \
   -v "$WORKSPACE_DIR:/workspace" \
   "$IMAGE" \
-  -lc "./runheadless.sh --/exts/omni.kit.livestream.app/primaryStream/publicIp=$PUBLIC_IP --/exts/omni.kit.livestream.app/primaryStream/signalPort=$SIGNAL_PORT --/exts/omni.kit.livestream.app/primaryStream/streamPort=$STREAM_PORT $ISAAC_EXTRA_ARGS"
+  -lc "./runheadless.sh -v --/exts/omni.kit.livestream.app/primaryStream/publicIp=$PUBLIC_IP --/exts/omni.kit.livestream.app/primaryStream/signalPort=$SIGNAL_PORT --/exts/omni.kit.livestream.app/primaryStream/streamPort=$STREAM_PORT $ISAAC_EXTRA_ARGS"

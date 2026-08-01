@@ -44,7 +44,9 @@ docker rm isaac-sim-webrtc
 - `47998/UDP` - WebRTC media stream
 - `8011/TCP` - document actual vast.ai image service after inspection; common uses are web IDE, Jupyter, or a custom service
 
-If streaming gives a black screen, confirm both TCP `49100` and UDP `47998` are open. Opening TCP only is not enough for WebRTC media.
+Important vast.ai detail: the container/internal ports may be mapped to different public external ports. Use the public port numbers shown on the vast.ai instance page in the WebRTC client, not blindly the internal defaults.
+
+If streaming gives a black screen, confirm both TCP signaling and UDP media ports are open and mapped. Opening TCP only is not enough for WebRTC media.
 
 ## Environment Checklist
 
@@ -119,6 +121,7 @@ Create `runs/sprint-00/notes.md` after the first successful session with:
 - Docker version
 - Isaac Sim image tag
 - public IP behavior
+- vast.ai internal-to-external port mapping
 - which service, if any, uses `8011/TCP`
 - exact launch command that worked
 
