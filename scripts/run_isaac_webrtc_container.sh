@@ -6,8 +6,10 @@ NAME="${ISAAC_CONTAINER_NAME:-isaac-sim-webrtc}"
 SIGNAL_PORT="${SIGNAL_PORT:-49100}"
 STREAM_PORT="${STREAM_PORT:-47998}"
 WORKSPACE_DIR="${WORKSPACE_DIR:-$PWD}"
+CACHE_DIR="${ISAAC_CACHE_DIR:-$WORKSPACE_DIR/.cache/isaac-sim}"
 ISAAC_EXTRA_ARGS="${ISAAC_EXTRA_ARGS:-}"
 ISAAC_GPU_MODE="${ISAAC_GPU_MODE:-gpus}"
+ISAAC_DETACH="${ISAAC_DETACH:-1}"
 
 if [[ "${ACCEPT_EULA:-}" != "Y" ]]; then
   echo "Set ACCEPT_EULA=Y after reviewing NVIDIA Isaac Sim container terms."
@@ -23,10 +25,23 @@ if [[ -z "${PUBLIC_IP:-}" ]]; then
   fi
 fi
 
-if docker ps -a --format '{{.Names}}' | grep -qx "$NAME"; then
-  echo "Container '$NAME' already exists. Stop/remove it first if you want a fresh launch:"
-  echo "  docker stop $NAME && docker rm $NAME"
+mkdir -p \
+  "$CACHE_DIR/cache/ov" \
+  "$CACHE_DIR/cache/pip" \
+  "$CACHE_DIR/cache/nvidia" \
+  "$CACHE_DIR/local/share/ov" \
+  "$CACHE_DIR/nvidia-omniverse"
+
+if docker ps --format '{{.Names}}' | grep -qx "$NAME"; then
+  echo "Container '$NAME' is already running."
+  echo "Reconnect with the WebRTC client or stop it with:"
+  echo "  ./scripts/stop_isaac_webrtc_container.sh"
   exit 2
+fi
+
+if docker ps -a --format '{{.Names}}' | grep -qx "$NAME"; then
+  echo "Removing stale stopped container '$NAME'"
+  docker rm "$NAME" >/dev/null
 fi
 
 echo "Starting Isaac Sim WebRTC container"
@@ -36,14 +51,22 @@ echo "  public ip:   $PUBLIC_IP"
 echo "  signal port: $SIGNAL_PORT/tcp"
 echo "  stream port: $STREAM_PORT/udp"
 echo "  workspace:   $WORKSPACE_DIR"
+echo "  cache dir:   $CACHE_DIR"
 echo "  gpu mode:    $ISAAC_GPU_MODE"
+echo "  detached:    $ISAAC_DETACH"
 
 GPU_ARGS=(--gpus all)
 if [[ "$ISAAC_GPU_MODE" == "runtime" ]]; then
   GPU_ARGS=(--runtime=nvidia -e NVIDIA_VISIBLE_DEVICES=all)
 fi
 
+RUN_ARGS=(--rm)
+if [[ "$ISAAC_DETACH" == "1" ]]; then
+  RUN_ARGS=(-d --rm)
+fi
+
 docker run \
+  "${RUN_ARGS[@]}" \
   --name "$NAME" \
   "${GPU_ARGS[@]}" \
   --network host \
@@ -54,5 +77,21 @@ docker run \
   -e ISAACSIM_SIGNAL_PORT="$SIGNAL_PORT" \
   -e ISAACSIM_STREAM_PORT="$STREAM_PORT" \
   -v "$WORKSPACE_DIR:/workspace" \
+  -v "$CACHE_DIR/cache/ov:/root/.cache/ov" \
+  -v "$CACHE_DIR/cache/pip:/root/.cache/pip" \
+  -v "$CACHE_DIR/cache/nvidia:/root/.cache/nvidia" \
+  -v "$CACHE_DIR/local/share/ov:/root/.local/share/ov" \
+  -v "$CACHE_DIR/nvidia-omniverse:/root/.nvidia-omniverse" \
   "$IMAGE" \
   -lc "./runheadless.sh -v --/exts/omni.kit.livestream.app/primaryStream/publicIp=$PUBLIC_IP --/exts/omni.kit.livestream.app/primaryStream/signalPort=$SIGNAL_PORT --/exts/omni.kit.livestream.app/primaryStream/streamPort=$STREAM_PORT $ISAAC_EXTRA_ARGS"
+
+if [[ "$ISAAC_DETACH" == "1" ]]; then
+  echo
+  echo "Isaac Sim is starting in the background."
+  echo "Follow startup logs:"
+  echo "  docker logs -f $NAME"
+  echo
+  echo "Wait for:"
+  echo "  Isaac Sim Full Streaming App is loaded"
+  echo "  app ready"
+fi

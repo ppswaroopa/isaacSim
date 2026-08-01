@@ -17,10 +17,32 @@ ACCEPT_EULA=Y ./scripts/run_isaac_webrtc_container.sh
 ```
 
 ```bash
+./scripts/logs_isaac_webrtc_container.sh
+```
+
+```bash
 PUBLIC_IP=<vast_public_ip> ACCEPT_EULA=Y ./scripts/run_isaac_webrtc_container.sh
 ```
 
 When using vast.ai, check the instance page for external port mappings. The WebRTC client should connect to the public/external signaling port, which may not be `49100` even though Isaac Sim uses `49100` internally.
+
+Stop Isaac Sim:
+
+```bash
+./scripts/stop_isaac_webrtc_container.sh
+```
+
+Run attached instead of detached for debugging:
+
+```bash
+ISAAC_DETACH=0 ACCEPT_EULA=Y ./scripts/run_isaac_webrtc_container.sh
+```
+
+Use a custom persistent cache location:
+
+```bash
+ISAAC_CACHE_DIR=/mnt/fast/isaac-cache ACCEPT_EULA=Y ./scripts/run_isaac_webrtc_container.sh
+```
 
 ## Docker
 
@@ -29,7 +51,6 @@ docker ps
 docker logs -f isaac-sim-webrtc
 docker exec -it isaac-sim-webrtc bash
 docker stop isaac-sim-webrtc
-docker rm isaac-sim-webrtc
 ```
 
 Check Docker GPU access:

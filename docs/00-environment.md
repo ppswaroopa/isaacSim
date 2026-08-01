@@ -19,6 +19,19 @@ Start Isaac Sim headless with WebRTC:
 ACCEPT_EULA=Y ./scripts/run_isaac_webrtc_container.sh
 ```
 
+Follow startup logs:
+
+```bash
+./scripts/logs_isaac_webrtc_container.sh
+```
+
+Wait for:
+
+```text
+Isaac Sim Full Streaming App is loaded
+app ready
+```
+
 Use explicit public IP if auto-detection is wrong:
 
 ```bash
@@ -34,9 +47,10 @@ docker exec -it isaac-sim-webrtc bash
 Stop the container:
 
 ```bash
-docker stop isaac-sim-webrtc
-docker rm isaac-sim-webrtc
+./scripts/stop_isaac_webrtc_container.sh
 ```
+
+The launcher starts detached by default so SSH disconnects do not interrupt startup. It also uses `--rm`, so containers are disposable. Isaac/Omniverse caches persist under `.cache/isaac-sim/` to reduce cold-start cost after the first successful run.
 
 ## Required Ports
 
@@ -55,6 +69,7 @@ If streaming gives a black screen, confirm both TCP signaling and UDP media port
 - Docker installed
 - NVIDIA container runtime available and verified from inside Docker
 - Enough disk for Isaac Sim image, cache, assets, logs, and generated data
+- Isaac/Omniverse caches persisting under `.cache/isaac-sim/`
 - Public IP known
 - WebRTC client can connect
 - Git identity configured

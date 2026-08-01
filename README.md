@@ -31,8 +31,20 @@ This repo is organized around project sprints. Each sprint should leave behind:
    ACCEPT_EULA=Y ./scripts/run_isaac_webrtc_container.sh
    ```
 
-5. Connect with the Isaac Sim WebRTC Streaming Client using the public IP and port `49100`.
-6. Work through the docs in order.
+5. Watch startup logs:
+
+   ```bash
+   ./scripts/logs_isaac_webrtc_container.sh
+   ```
+
+6. Connect with the Isaac Sim WebRTC Streaming Client using the public IP and mapped public signaling port from vast.ai.
+7. Stop Isaac Sim when finished:
+
+   ```bash
+   ./scripts/stop_isaac_webrtc_container.sh
+   ```
+
+8. Work through the docs in order.
 
 The handbook index is `docs/README.md`. For each real work session, copy `runs/session-template.md` into the matching `runs/sprint-XX/` folder.
 
@@ -44,6 +56,8 @@ The handbook index is `docs/README.md`. For each real work session, copy `runs/s
 - `assets/` - robot models, maps, imported USD files, and generated datasets
 - `runs/` - logs, screenshots, videos, and experiment outputs
 - `scripts/` - repeatable environment and launch helpers
+
+The launcher starts Isaac Sim detached by default, uses disposable containers, and persists repo-local caches under `.cache/isaac-sim/`. The cache directory is ignored by Git.
 
 ## Learning Rule
 

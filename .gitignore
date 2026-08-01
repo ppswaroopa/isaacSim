@@ -1,0 +1,19 @@
+# Isaac Sim and Omniverse caches
+.cache/
+.local/
+.nvidia-omniverse/
+
+# Large run artifacts; keep markdown notes/templates tracked
+runs/**/*.log
+runs/**/*.mp4
+runs/**/*.mkv
+runs/**/*.avi
+runs/**/*.bag
+runs/**/*.db3
+runs/**/*.png
+runs/**/*.jpg
+runs/**/*.jpeg
+
+# Large generated datasets/assets can be promoted intentionally when needed
+assets/datasets/**/*
+!assets/datasets/.gitkeep
