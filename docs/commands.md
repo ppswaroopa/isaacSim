@@ -44,6 +44,12 @@ Use a custom persistent cache location:
 ISAAC_CACHE_DIR=/mnt/fast/isaac-cache ACCEPT_EULA=Y ./scripts/run_isaac_webrtc_container.sh
 ```
 
+Use a custom container user if the default `1234:1234` cannot write to a mounted workspace:
+
+```bash
+ISAAC_CONTAINER_USER=0:0 ACCEPT_EULA=Y ./scripts/run_isaac_webrtc_container.sh
+```
+
 ## URDF and CAD
 
 Check a URDF before Isaac import:

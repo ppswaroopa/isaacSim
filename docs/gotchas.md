@@ -10,6 +10,7 @@ Capture issues immediately. Future you will be grateful.
 - First launch can be slow because shader caches warm up.
 - Persist Isaac/Omniverse caches outside the container. This repo uses `.cache/isaac-sim/` for that.
 - Start Isaac Sim detached on remote machines. If SSH drops while an attached `docker run` is starting, the Docker client can be interrupted.
+- If startup loops forever on `await_viewport: waiting for viewport handle`, use the official-style container shape: `/isaac-sim` cache mounts, `-u 1234:1234`, `--shm-size=8g`, and the memlock/stack ulimits.
 - Keep repo files outside disposable containers.
 
 ## NVIDIA Container Runtime

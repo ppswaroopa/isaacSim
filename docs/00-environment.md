@@ -52,6 +52,13 @@ Stop the container:
 
 The launcher starts detached by default so SSH disconnects do not interrupt startup. It also uses `--rm`, so containers are disposable. Isaac/Omniverse caches persist under `.cache/isaac-sim/` to reduce cold-start cost after the first successful run.
 
+The launcher follows NVIDIA's cloud/container pattern:
+
+- cache/config/data/log mounts target `/isaac-sim/...`
+- container user defaults to `1234:1234`
+- Docker gets `--shm-size=8g`, `--ulimit memlock=-1`, and `--ulimit stack=67108864`
+- livestream public IP, signaling port, and stream port are passed to `runheadless.sh`
+
 ## Required Ports
 
 - `49100/TCP` - WebRTC signaling

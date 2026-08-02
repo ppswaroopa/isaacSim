@@ -10,6 +10,7 @@ CACHE_DIR="${ISAAC_CACHE_DIR:-$WORKSPACE_DIR/.cache/isaac-sim}"
 ISAAC_EXTRA_ARGS="${ISAAC_EXTRA_ARGS:-}"
 ISAAC_GPU_MODE="${ISAAC_GPU_MODE:-gpus}"
 ISAAC_DETACH="${ISAAC_DETACH:-1}"
+ISAAC_CONTAINER_USER="${ISAAC_CONTAINER_USER:-1234:1234}"
 
 if [[ "${ACCEPT_EULA:-}" != "Y" ]]; then
   echo "Set ACCEPT_EULA=Y after reviewing NVIDIA Isaac Sim container terms."
@@ -26,11 +27,16 @@ if [[ -z "${PUBLIC_IP:-}" ]]; then
 fi
 
 mkdir -p \
-  "$CACHE_DIR/cache/ov" \
-  "$CACHE_DIR/cache/pip" \
-  "$CACHE_DIR/cache/nvidia" \
-  "$CACHE_DIR/local/share/ov" \
-  "$CACHE_DIR/nvidia-omniverse"
+  "$CACHE_DIR/cache/main" \
+  "$CACHE_DIR/cache/computecache" \
+  "$CACHE_DIR/config" \
+  "$CACHE_DIR/data" \
+  "$CACHE_DIR/logs" \
+  "$CACHE_DIR/pkg"
+
+if command -v chown >/dev/null 2>&1; then
+  chown -R "$ISAAC_CONTAINER_USER" "$CACHE_DIR" 2>/dev/null || true
+fi
 
 if docker ps --format '{{.Names}}' | grep -qx "$NAME"; then
   echo "Container '$NAME' is already running."
@@ -54,6 +60,7 @@ echo "  workspace:   $WORKSPACE_DIR"
 echo "  cache dir:   $CACHE_DIR"
 echo "  gpu mode:    $ISAAC_GPU_MODE"
 echo "  detached:    $ISAAC_DETACH"
+echo "  user:        $ISAAC_CONTAINER_USER"
 
 GPU_ARGS=(--gpus all)
 if [[ "$ISAAC_GPU_MODE" == "runtime" ]]; then
@@ -70,6 +77,9 @@ docker run \
   --name "$NAME" \
   "${GPU_ARGS[@]}" \
   --network host \
+  --shm-size=8g \
+  --ulimit memlock=-1 \
+  --ulimit stack=67108864 \
   --entrypoint bash \
   -e ACCEPT_EULA=Y \
   -e PRIVACY_CONSENT=Y \
@@ -77,13 +87,15 @@ docker run \
   -e ISAACSIM_SIGNAL_PORT="$SIGNAL_PORT" \
   -e ISAACSIM_STREAM_PORT="$STREAM_PORT" \
   -v "$WORKSPACE_DIR:/workspace" \
-  -v "$CACHE_DIR/cache/ov:/root/.cache/ov" \
-  -v "$CACHE_DIR/cache/pip:/root/.cache/pip" \
-  -v "$CACHE_DIR/cache/nvidia:/root/.cache/nvidia" \
-  -v "$CACHE_DIR/local/share/ov:/root/.local/share/ov" \
-  -v "$CACHE_DIR/nvidia-omniverse:/root/.nvidia-omniverse" \
+  -v "$CACHE_DIR/cache/main:/isaac-sim/.cache:rw" \
+  -v "$CACHE_DIR/cache/computecache:/isaac-sim/.nv/ComputeCache:rw" \
+  -v "$CACHE_DIR/logs:/isaac-sim/.nvidia-omniverse/logs:rw" \
+  -v "$CACHE_DIR/config:/isaac-sim/.nvidia-omniverse/config:rw" \
+  -v "$CACHE_DIR/data:/isaac-sim/.local/share/ov/data:rw" \
+  -v "$CACHE_DIR/pkg:/isaac-sim/.local/share/ov/pkg:rw" \
+  -u "$ISAAC_CONTAINER_USER" \
   "$IMAGE" \
-  -lc "./runheadless.sh -v --/exts/omni.kit.livestream.app/primaryStream/publicIp=$PUBLIC_IP --/exts/omni.kit.livestream.app/primaryStream/signalPort=$SIGNAL_PORT --/exts/omni.kit.livestream.app/primaryStream/streamPort=$STREAM_PORT $ISAAC_EXTRA_ARGS"
+  -lc "./runheadless.sh --/exts/omni.kit.livestream.app/primaryStream/publicIp=$PUBLIC_IP --/exts/omni.kit.livestream.app/primaryStream/signalPort=$SIGNAL_PORT --/exts/omni.kit.livestream.app/primaryStream/streamPort=$STREAM_PORT $ISAAC_EXTRA_ARGS"
 
 if [[ "$ISAAC_DETACH" == "1" ]]; then
   echo
