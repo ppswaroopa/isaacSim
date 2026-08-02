@@ -44,6 +44,20 @@ Use a custom persistent cache location:
 ISAAC_CACHE_DIR=/mnt/fast/isaac-cache ACCEPT_EULA=Y ./scripts/run_isaac_webrtc_container.sh
 ```
 
+## URDF and CAD
+
+Check a URDF before Isaac import:
+
+```bash
+./scripts/check_urdf_for_isaac.sh isaac/models/<robot>.urdf
+```
+
+Create CAD/mesh folders:
+
+```bash
+mkdir -p assets/cad assets/meshes/visual assets/meshes/collision isaac/models isaac/imported
+```
+
 ## Docker
 
 ```bash

@@ -75,6 +75,13 @@ Source: NVIDIA Container Toolkit install guide, https://docs.nvidia.com/datacent
 - Wheel joint axes and wheel radius must be checked before blaming controllers.
 - Differential drive behavior should be tested before adding Nav2.
 
+## URDF and CAD Import
+
+- GitHub `/blob/` URLs download HTML pages, not raw URDF files. Use `raw.githubusercontent.com` or the browser Raw button.
+- Isaac URDF import expects concrete values. Resolve xacro and ROS substitutions such as `$(optenv ...)` before direct import.
+- STEP/CAD is not a robot description. Split CAD into links, export visual/collision meshes, then define joints and frames in URDF/xacro.
+- Use direct CAD-to-USD conversion for static environments and fixtures. Use URDF/xacro-to-USD for robots that need ROS 2 frames and joints.
+
 ## Documentation Habit
 
 When something breaks, add:
